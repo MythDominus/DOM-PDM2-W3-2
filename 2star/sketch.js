@@ -17,11 +17,28 @@ function setup() {
 
 function draw() {
     background(255);
-    drawStart();
-    // thePlayer.draw();
-    // thePlayer.move();
-    // drawWin();
-    // drawDied();
+    
+    thePlayer.draw();
+    thePlayer.move();
+
+    let playerStatus = thePlayer.getState();
+    if (playerStatus === 'win') {
+        state = WIN;
+    } else if (playerStatus === 'died') {
+        state = DIED;
+    }
+
+    switch(state) {
+        case START:
+            drawStart();
+            break;
+        case WIN:
+            drawWin();
+            break;
+        case DIED:
+            drawDied();
+            break;
+    }
 }
 
 function keyPressed() {
@@ -33,7 +50,9 @@ function keyPressed() {
             thePlayer.setXSpeed(5);
             break;
         case ENTER:
-            console.log("Enter pressed");
+            console.log("game start/restart");
+            state = PLAYING;
+            thePlayer.reset();
             break;
     }
 }

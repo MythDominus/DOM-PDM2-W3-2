@@ -82,9 +82,11 @@ class Enemy extends Character {
     #MOVE_LEFT = 2;
     #MOVE_UP = 3;
     #MOVE_DOWN = 4;
+    #MOVE_CROSS = 5; 
     static #SIZE = 50
     #speed;
     #state;
+    #pathStage = 0;
 
     /**
      * Creates a new Enemy that moves at the given speed. The 
@@ -109,6 +111,9 @@ class Enemy extends Character {
             case this.#MOVE_UP:
                 this.#moveUp();
                 break;
+            case this.#MOVE_CROSS:
+                this.#moveAcross();
+                break;
             case this.#MOVE_LEFT:
                 this.#moveLeft();
                 break;
@@ -126,14 +131,24 @@ class Enemy extends Character {
         if (this.getX() >= width - Enemy.#SIZE / 2) {
             this.#state = this.#MOVE_UP;
         }
+        //if enemy in top left corner, start moving across) 
+        if (this.pathStage === 2 && this.getX() >= width - Enemy.#SIZE) {
+            this.#state = this.#MOVE_CROSS; 
+            this.#pathStage = 0;
+        }
     }
 
     #moveUp() {
         this.setXSpeed(0);
         this.setYSpeed(-this.#speed);
-        // If hit the top wall, start going left
-        if (this.getY() <= Enemy.#SIZE / 2) {
+        
+        if (this.#pathStage === 0 && this.getY() <= height / 2) {
+            this.#state = this.#MOVE_CROSS;
+            this.#pathStage = 1;
+        }
+        else if (this.#pathStage === 1 && this.getY() <= Enemy.#SIZE / 2) {
             this.#state = this.#MOVE_LEFT;
+            this.#pathStage = 2;
         }
     }
 
@@ -142,19 +157,31 @@ class Enemy extends Character {
         this.setYSpeed(0);
         // If hit the left wall, start going down
         if (this.getX() <= Enemy.#SIZE / 2) {
-            this.#state = this.#MOVE_DOWN;
+            this.#state = this.#MOVE_UP;
         }
     }
 
     #moveDown() {
         this.setXSpeed(0);
         this.setYSpeed(this.#speed);
-        // If hit the bottom wall, start going right
         if (this.getY() >= height - Enemy.#SIZE / 2) {
             this.#state = this.#MOVE_RIGHT;
+            this.#pathStage = 0;
+            }
+        }
+
+    #moveAcross() {
+        this.setXSpeed(-this.#speed);
+        this.setYSpeed(0);
+
+        if (this.getX() <= Enemy.#SIZE / 2) {
+            this.#state = this.#MOVE_UP;
         }
     }
 }
+
+    
+
 
 
 class Hero extends Character {
@@ -166,78 +193,55 @@ class Hero extends Character {
     #speed;
     #state;
 
-
-    /**
-     * Creates a new Hero. Hero movement is controlled by 
-     * calling code.
-     * @param {number} x The centre x coordinate
-     * @param {number} y The centre y coordinate
-     */
     constructor(x, y) {
-        super(x, y, color(255,140,0), "Hero");
+        super(x, y, color(255, 140, 0), "Hero");
         this.#speed = 2;
         this.#state = Hero.STOP;
-    }
+    } // <--- This was missing!
 
-    /**
-     * @override
-     */
+    /** @override */
     draw() {
         super.draw();
-        super.move();
-    }
-
-    /**
-     * Changes the movement state of the Hero
-     * @param {number} newState 
-     */
-    changeState(newState) {
-        switch (newState) {
+        switch (this.#state) {
             case Hero.MOVE_RIGHT:
-                this.#state = newState;
                 this.#turnRight();
                 break;
             case Hero.MOVE_UP:
-                this.#state = newState;
                 this.#turnUp();
                 break;
             case Hero.MOVE_LEFT:
-                this.#state = newState;
                 this.#turnLeft();
                 break;
             case Hero.MOVE_DOWN:
-                this.#state = newState;
                 this.#turnDown();
                 break;
-            default:
-                this.#state = Hero.STOP;
-                this.#stop();
+            case Hero.STOP:
+                this.setXSpeed(0);
+                this.setYSpeed(0);
+                break;
         }
+        super.move();
     }
-
+    
+    changeState(newState) {
+        this.#state = newState;
+    }
 
     #turnRight() {
         this.setXSpeed(this.#speed);
         this.setYSpeed(0);
     }
-
+    
     #turnUp() {
         this.setXSpeed(0);
         this.setYSpeed(-this.#speed);
     }
-
     #turnLeft() {
         this.setXSpeed(-this.#speed);
         this.setYSpeed(0);
     }
-
     #turnDown() {
         this.setXSpeed(0);
         this.setYSpeed(this.#speed);
-    }
-
-    #stop() {
-        this.setXSpeed(0);
-        this.setYSpeed(0);
-    }
+    } 
 }

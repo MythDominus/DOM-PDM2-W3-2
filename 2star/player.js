@@ -2,6 +2,7 @@ class Player {
     #x;
     #y;
     #xSpeed = 0;
+    #state;
 
 
     /**
@@ -18,6 +19,8 @@ class Player {
     reset() {
         this.#x = width / 2;
         this.#y = height / 2;
+        this.#state = 'alive';
+        this.#xSpeed = 0;
     }
 
 
@@ -25,29 +28,42 @@ class Player {
      * Move the player
      */
     move() {
+        if (this.#state !== 'alive') {
+            return;
+        }
+
         this.#x += this.#xSpeed;
+
         if (this.#x < 0) {
             console.log("You died :(");
+            this.#state = 'died';
         } else if (this.#x > width) {
             console.log("You win!");
+            this.#state = 'win';
         }
     }
 
-
-    /**
-     * Change the player's speed
-     * @param {number} newSpeed 
-     */
-    setXSpeed(newSpeed) {
-        this.#xSpeed = newSpeed;
+    draw() {
+        if (this.#state === 'died') {
+            fill(100); 
+        } else if (this.#state === 'win') {
+            fill(0, 255, 0); 
+        } else {
+            fill(255, 0, 0);
+        }
+        square(this.#x, this.#y, 50);
     }
 
+    setXSpeed(newSpeed) {
+        if (this.#state === 'alive') {
+            this.#xSpeed = newSpeed;
+        }
+    }
 
     /**
      * Draw the player
      */
-    draw() {
-        fill(255, 0, 0);
-        square(this.#x, this.#y, 50);
+    getState() {
+        return this.#state;
     }
 }
